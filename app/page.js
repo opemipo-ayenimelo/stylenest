@@ -11,6 +11,13 @@ const FASHION_CATEGORIES = [
 
 async function getProducts() {
   const res = await fetch("https://dummyjson.com/products?limit=0");
+
+  // res.ok is false when the server answers with an error (like 404 or 500).
+  // Throwing an error here makes Next.js show app/error.js instead.
+  if (!res.ok) {
+    throw new Error("Failed to load products");
+  }
+
   const data = await res.json();
   return data.products.filter((product) =>
     FASHION_CATEGORIES.includes(product.category)

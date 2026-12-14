@@ -1,7 +1,18 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 
 async function getProduct(id) {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
+
+  // A wrong id (like /products/99999) gives a 404: show the "not found" page
+  if (res.status === 404) {
+    notFound();
+  }
+  // Any other problem: throw, so Next.js shows app/error.js
+  if (!res.ok) {
+    throw new Error("Failed to load product");
+  }
+
   return res.json();
 }
 

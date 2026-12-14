@@ -1,6 +1,7 @@
 "use client"; // Context uses state, so it runs in the browser
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import Toast from "../components/Toast";
 
 // The name our cart is saved under in localStorage
 const STORAGE_KEY = "stylenest-cart";
@@ -15,6 +16,11 @@ export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
   // Becomes true once we've read the saved cart (so we don't overwrite it with [])
   const [loaded, setLoaded] = useState(false);
+  // The toast message ("" = hidden)
+  const [toast, setToast] = useState("");
+  // useRef remembers a value between renders without causing a re-render.
+  // We use it to keep the toast's timer id, so we can cancel it.
+  const toastTimer = useRef(null);
 
   // When the app first opens in the browser: load the saved cart from localStorage.
   // This must happen in useEffect, because localStorage only exists in the browser,
@@ -42,8 +48,23 @@ export function CartProvider({ children }) {
     }
   }, [items, loaded]);
 
+  // Show a toast message for 2.5 seconds
+  function showToast(message) {
+    setToast(message);
+    clearTimeout(toastTimer.current); // if one was already showing, restart the timer
+    toastTimer.current = setTimeout(() => setToast(""), 2500);
+  }
+
   // Add a product. If it's already in the cart, increase the quantity instead.
   function addToCart(product) {
+    // Tell the user if they've already added every one in stock
+    const existing = items.find((item) => item.id === product.id);
+    if (existing && existing.quantity >= product.stock) {
+      showToast(`Sorry, only ${product.stock} in stock`);
+      return;
+    }
+    showToast("Added to cart ✓");
+
     setItems((currentItems) => {
       const existing = currentItems.find((item) => item.id === product.id);
 
@@ -100,6 +121,7 @@ export function CartProvider({ children }) {
       value={{ items, loaded, addToCart, updateQuantity, removeFromCart, clearCart, cartCount, cartTotal }}
     >
       {children}
+      <Toast message={toast} />
     </CartContext>
   );
 }

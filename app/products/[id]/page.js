@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isOnSale, getOriginalPrice, formatPrice } from "../../lib/price";
+import ImageGallery from "../../components/ImageGallery";
 
 async function getProduct(id) {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
@@ -39,10 +40,10 @@ export default async function ProductPage({ params }) {
       </Link>
 
       <div className="mt-6 grid gap-8 md:grid-cols-2">
-        <img
-          src={product.thumbnail}
-          alt={product.title}
-          className="w-full rounded-lg object-cover"
+        {/* Some products may have no images array, so fall back to the thumbnail */}
+        <ImageGallery
+          images={product.images?.length ? product.images : [product.thumbnail]}
+          title={product.title}
         />
 
         <div>

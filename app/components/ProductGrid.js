@@ -6,6 +6,7 @@ import Link from "next/link";
 export default function ProductGrid({ products }) {
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("all");
+    const [sort, setSort] = useState("featured");
     const categories = ["all", ...new Set(products.map((product) => product.category))];
 
     const filteredProducts = products.filter((product) => {
@@ -14,10 +15,20 @@ export default function ProductGrid({ products }) {
         return matchesSearch && matchesCategory;
     });
 
+    // .sort() changes the array it's called on, so we copy it first with [...]
+    // The compare function returns a negative number if a should come before b.
+    const sortedProducts = [...filteredProducts].sort((a, b) => {
+        if (sort === "price-low") return a.price - b.price;
+        if (sort === "price-high") return b.price - a.price;
+        if (sort === "rating") return b.rating - a.rating;
+        return 0; // "featured": keep the original order
+    });
+
     // Reset the search box and category back to the start
     function clearFilters() {
         setSearch("");
         setCategory("all");
+        setSort("featured");
     }
 
     return (
@@ -42,8 +53,26 @@ export default function ProductGrid({ products }) {
                 ))}
             </div>
 
+            {/* Sort dropdown */}
+            <div className="mt-4 flex items-center justify-between text-sm">
+                <p className="text-gray-400">{sortedProducts.length} products</p>
+                <label className="flex items-center gap-2 text-gray-400">
+                    Sort by
+                    <select
+                        value={sort}
+                        onChange={(e) => setSort(e.target.value)}
+                        className="rounded-lg border border-gray-700 bg-black p-2 text-white"
+                    >
+                        <option value="featured">Featured</option>
+                        <option value="price-low">Price: low to high</option>
+                        <option value="price-high">Price: high to low</option>
+                        <option value="rating">Top rated</option>
+                    </select>
+                </label>
+            </div>
+
             {/* If nothing matches, show a message instead of an empty grid */}
-            {filteredProducts.length === 0 ? (
+            {sortedProducts.length === 0 ? (
                 <div className="mt-12 text-center">
                     <p className="text-lg font-semibold">No products found</p>
                     <p className="mt-1 text-gray-400">
@@ -58,7 +87,7 @@ export default function ProductGrid({ products }) {
                 </div>
             ) : (
                 <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
-                    {filteredProducts.map((product) => (
+                    {sortedProducts.map((product) => (
                         <Link href={`/products/${product.id}`} key={product.id}>
                             <div className="rounded-lg border border-gray-700 p-4 transition hover:scale-105 hover:border-white">
                                 <img

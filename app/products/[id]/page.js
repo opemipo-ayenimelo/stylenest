@@ -17,6 +17,17 @@ async function getProduct(id) {
   return res.json();
 }
 
+// Shows a coloured message depending on how many are left
+function StockMessage({ stock }) {
+  if (stock === 0) {
+    return <p className="mt-3 font-semibold text-red-500">Out of stock</p>;
+  }
+  if (stock < 10) {
+    return <p className="mt-3 font-semibold text-orange-400">Only {stock} left!</p>;
+  }
+  return <p className="mt-3 font-semibold text-green-500">In stock</p>;
+}
+
 export default async function ProductPage({ params }) {
   const { id } = await params;
   const product = await getProduct(id);
@@ -51,6 +62,7 @@ export default async function ProductPage({ params }) {
               </>
             )}
           </div>
+          <StockMessage stock={product.stock} />
           <p className="mt-4 text-gray-300">{product.description}</p>
           <p className="mt-4 text-sm text-gray-400">Rating: {product.rating} / 5</p>
         </div>

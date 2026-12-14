@@ -4,6 +4,7 @@ import { isOnSale, getOriginalPrice, formatPrice } from "../../lib/price";
 import ImageGallery from "../../components/ImageGallery";
 import Stars from "../../components/Stars";
 import Reviews from "../../components/Reviews";
+import ProductCard from "../../components/ProductCard";
 
 async function getProduct(id) {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
@@ -20,6 +21,19 @@ async function getProduct(id) {
   return res.json();
 }
 
+// Up to 4 other products from the same category
+async function getRelatedProducts(category, currentId) {
+  const res = await fetch(`https://dummyjson.com/products/category/${category}`);
+
+  // If this fails, just show no suggestions instead of breaking the whole page
+  if (!res.ok) return [];
+
+  const data = await res.json();
+  return data.products
+    .filter((p) => p.id !== currentId) // don't suggest the product we're looking at
+    .slice(0, 4); // keep only the first 4
+}
+
 // Shows a coloured message depending on how many are left
 function StockMessage({ stock }) {
   if (stock === 0) {
@@ -34,6 +48,7 @@ function StockMessage({ stock }) {
 export default async function ProductPage({ params }) {
   const { id } = await params;
   const product = await getProduct(id);
+  const related = await getRelatedProducts(product.category, product.id);
 
   return (
     <main className="mx-auto max-w-4xl p-8">
@@ -75,6 +90,18 @@ export default async function ProductPage({ params }) {
 
       {/* Some products may have no reviews, so default to an empty list */}
       <Reviews reviews={product.reviews ?? []} />
+
+      {/* "You might also like": reuses the same ProductCard as the shop grid */}
+      {related.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-2xl font-bold">You might also like</h2>
+          <div className="mt-4 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} />
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

@@ -36,16 +36,17 @@ export default function ProductCard({ product }) {
         )}
       </div>
 
-      <div className="mt-3 flex items-start justify-between gap-3">
+      {/* On phones the price sits under the name; from "sm" up it sits on the right */}
+      <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div>
           <p className="eyebrow text-muted">{categoryLabel(product.category)}</p>
           <h3 className="mt-1 text-sm group-hover:underline group-hover:underline-offset-4">{product.title}</h3>
         </div>
-        <p className="text-right text-sm">
+        <p className="text-sm sm:text-right">
           <span className={onSale ? "text-accent" : ""}>{formatPrice(product.price)}</span>
           {/* Crossed-out old price, only for sale items */}
           {onSale && (
-            <span className="block text-xs text-muted line-through">
+            <span className="ml-2 text-xs text-muted line-through sm:ml-0 sm:block">
               {formatPrice(getOriginalPrice(product))}
             </span>
           )}

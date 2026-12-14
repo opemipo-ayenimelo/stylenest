@@ -18,7 +18,7 @@ export default function Navbar() {
 
   return (
     // "sticky top-0" keeps the header visible while you scroll
-    <header className="sticky top-0 z-40 bg-paper/90 backdrop-blur">
+    <header className="sticky top-0 z-40 bg-paper">
       {/* Thin announcement bar */}
       <p className="eyebrow bg-ink py-2 text-center text-paper">
         Free shipping on orders over $100

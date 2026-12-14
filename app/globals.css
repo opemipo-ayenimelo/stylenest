@@ -14,8 +14,14 @@
   --color-line: #dcd6cc;    /* thin borders / dividers */
   --color-muted: #6e685f;   /* secondary text */
   --color-accent: #9c3d26;  /* sale prices, small highlights only */
+}
 
-  /* Fonts (loaded in layout.js with next/font) */
+/*
+  Fonts (loaded in layout.js with next/font).
+  "inline" is needed here: next/font puts --font-hanken on <body>, not on the page root,
+  so Tailwind must use the variable directly instead of copying it to the root.
+*/
+@theme inline {
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
 }
@@ -23,7 +29,7 @@
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Small uppercase labels used all over the site ("NEW IN", "SHOP", ...) */

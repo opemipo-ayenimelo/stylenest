@@ -1,13 +1,6 @@
+import Hero from "./components/Hero";
 import ProductGrid from "./components/ProductGrid";
-
-const FASHION_CATEGORIES = [
-  "mens-shirts",
-  "mens-shoes",
-  "womens-dresses",
-  "womens-shoes",
-  "womens-bags",
-  "tops",
-];
+import { CATEGORY_SLUGS } from "./lib/categories";
 
 async function getProducts() {
   const res = await fetch("https://dummyjson.com/products?limit=0");
@@ -19,23 +12,37 @@ async function getProducts() {
   }
 
   const data = await res.json();
-  return data.products.filter((product) =>
-    FASHION_CATEGORIES.includes(product.category)
-  );
+  // Keep only the fashion categories listed in app/lib/categories.js
+  return data.products.filter((product) => CATEGORY_SLUGS.includes(product.category));
 }
+
+// Three small promises shown under the hero
+const PROMISES = [
+  { title: "Free shipping", text: "On every order over $100" },
+  { title: "30-day returns", text: "Changed your mind? No problem" },
+  { title: "Secure checkout", text: "This is a demo, so no card needed" },
+];
 
 export default async function Home() {
   const products = await getProducts();
 
   return (
-    <main className="mx-auto max-w-6xl p-4 md:p-8">
-      <section className="rounded-2xl bg-linear-to-r from-pink-500 to-purple-600 p-10">
-        <h1 className="text-4xl font-bold">New Season Styles</h1>
-        <p className="mt-2 text-lg">
-          Discover shirts, dresses, shoes and bags picked just for you.
-        </p>
+    <main>
+      <Hero products={products} />
+
+      {/* Store promises */}
+      <section className="mx-auto mt-16 max-w-7xl px-4 md:px-8">
+        <div className="grid border-y border-line sm:grid-cols-3">
+          {PROMISES.map((item) => (
+            <div key={item.title} className="border-line py-6 sm:border-l sm:px-6 sm:first:border-l-0 sm:first:pl-0">
+              <p className="eyebrow">{item.title}</p>
+              <p className="mt-1 text-sm text-muted">{item.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
+      {/* Categories + search, filters and the product grid */}
       <ProductGrid products={products} />
     </main>
   );

@@ -1,49 +1,95 @@
 # StyleNest
 
-A responsive fashion e-commerce storefront built with **Next.js**, **React** and **Tailwind CSS**.
+A responsive fashion e-commerce storefront built with **Next.js**, **React** and **Tailwind CSS**, with a working shopping cart and checkout.
 
 🔗 **Live demo:** [stylenest-seven.vercel.app](https://stylenest-seven.vercel.app/)
 
 ---
 
+## Screenshots
+
+| Shop | Product page |
+|---|---|
+| ![Shop page with search, filters, sort and sale badges](docs/screenshots/home.jpg) | ![Product page with gallery, sale price and stock message](docs/screenshots/product.jpg) |
+
+| Cart | Mobile menu |
+|---|---|
+| ![Cart page with quantities and total](docs/screenshots/cart.jpg) | ![Mobile view with the hamburger menu open](docs/screenshots/mobile.jpg) |
+
 ## Features
 
-- **Product catalogue from a REST API**: products are fetched from the [DummyJSON](https://dummyjson.com) API and filtered down to fashion categories (shirts, tops, dresses, shoes and bags).
-- **Dynamic product pages**: each product has its own page at `/products/[id]`, built from a single dynamic route.
-- **Live search**: results update instantly as you type, ignoring upper and lower case.
-- **Category filters**: filter by category and combine it with search.
-- **Responsive design**: the product grid shows 2 columns on mobile and 4 on larger screens.
-- **Interactive UI**: hover effects on product cards and easy navigation back to the store.
+### Shopping
+- **Product catalogue from a REST API**: products come from the [DummyJSON](https://dummyjson.com) API, filtered down to fashion categories (shirts, tops, dresses, shoes and bags).
+- **Live search, category filters and sorting**: search updates as you type, and you can sort by price (low to high or high to low) or by rating. If nothing matches, a "No products found" message offers to clear the filters.
+- **Sale badges**: products with a discount of 15% or more show a badge and their crossed-out original price.
+
+### Product pages
+- **Image gallery**: click a thumbnail to change the main image.
+- **Stock message**: "In stock", "Only X left!" or "Out of stock".
+- **Customer reviews** with star ratings.
+- **"You might also like"**: up to 4 more products from the same category.
+
+### Cart and checkout
+- **Shopping cart shared across every page** using React Context.
+- **Add to cart** button, with a small "Added to cart ✓" message. You can't add more than are in stock.
+- **Cart count in the navbar**, e.g. `Cart (3)`.
+- **Cart page**: change quantities, remove items and see the total.
+- **Saved in localStorage**, so the cart is still there after a refresh.
+- **Checkout form** (name, email, address) with an order summary, then a thank-you page with an order number. *This is a demo: no payment is taken.*
+
+### Polish
+- **Loading skeletons** while data loads, a friendly **error page** if the API fails, and a **404 page** for unknown products.
+- **Responsive design** with a hamburger menu on small screens.
+- **Footer** on every page.
 
 ## Tech stack
 
 | Area | Tools |
 |---|---|
-| Framework | Next.js (App Router) |
-| UI | React, JavaScript (JSX) |
-| Styling | Tailwind CSS |
+| Framework | Next.js 16 (App Router) |
+| UI | React 19, JavaScript (JSX) |
+| Styling | Tailwind CSS v4 |
+| State | React Context, `useState`, `useEffect`, localStorage |
 | Data | DummyJSON REST API |
 | Version control | Git, GitHub |
 | Deployment | Vercel (automatic deployment on every push to `main`) |
 
 ## How it works
 
-- **`app/page.js`**: the home page. It runs on the server, fetches all products from the API, keeps only the fashion categories, and passes them to the product grid.
-- **`app/components/ProductGrid.js`**: a client component (`"use client"`) that handles everything interactive. It uses React's `useState` to remember the search text and the selected category, then filters the products and displays them as cards.
-- **`app/products/[id]/page.js`**: a dynamic route. The `[id]` in the folder name matches any product ID in the URL, so one file powers every product page. It fetches a single product by ID and shows its image, category, price, description and rating.
+- **Server components** (`app/page.js`, `app/products/[id]/page.js`) fetch data from the API on the server, so pages arrive with products already in them.
+- **Client components** (marked `"use client"`) handle everything interactive: search, sort, the image gallery, the cart and the forms.
+- **`app/context/CartContext.js`** holds the cart. `CartProvider` wraps the whole app in `layout.js`, and any component can call `useCart()` to read or change the cart. The cart is saved to localStorage every time it changes.
+- **Special Next.js files**: `loading.js` is shown while a page loads, `error.js` when something breaks, and `not-found.js` for unknown pages.
 
 ## Project structure
 
 ```
 app/
+├── cart/page.js               # Cart page
+├── checkout/
+│   ├── page.js                # Checkout form + order summary
+│   └── success/page.js        # "Thank you" page
 ├── components/
-│   └── ProductGrid.js     # Search, category filters and product grid
-├── products/
-│   └── [id]/
-│       └── page.js        # Product details page
-├── layout.js              # Shared layout and page metadata
-├── globals.css            # Global styles and Tailwind
-└── page.js                # Home page: fetches products
+│   ├── AddToCartButton.js     # Adds a product to the cart
+│   ├── Footer.js              # Site footer
+│   ├── ImageGallery.js        # Main image + clickable thumbnails
+│   ├── Navbar.js              # Logo, links, cart count, mobile menu
+│   ├── ProductCard.js         # One product in a grid (with sale badge)
+│   ├── ProductGrid.js         # Search, filters, sort and product grid
+│   ├── Reviews.js             # Customer reviews list
+│   ├── Stars.js               # ★★★★☆ rating display
+│   └── Toast.js               # "Added to cart" pop-up
+├── context/CartContext.js     # Cart state shared across the app
+├── lib/price.js               # Sale price helpers
+├── products/[id]/
+│   ├── page.js                # Product details page
+│   └── loading.js             # Product page loading skeleton
+├── error.js                   # Error page
+├── loading.js                 # Home page loading skeleton
+├── not-found.js               # 404 page
+├── layout.js                  # Shared layout (Navbar, CartProvider, Footer)
+├── globals.css                # Global styles and Tailwind
+└── page.js                    # Home page: fetches products
 ```
 
 ## Run it locally
@@ -60,19 +106,21 @@ Then open [http://localhost:3000](http://localhost:3000).
 ## What I learned
 
 - Building UIs from reusable React components and passing data with props
-- Fetching and filtering data from a REST API with `async`/`await`
+- Fetching data from a REST API with `async`/`await`, and handling errors with `res.ok`
 - The difference between server and client components in Next.js
-- Managing state with `useState` to power live search and filters
-- Dynamic routing in the Next.js App Router
-- Responsive layouts with Tailwind CSS
+- Managing state with `useState`, and sharing it across the app with **React Context**
+- Saving data in the browser with **localStorage** and `useEffect`
+- Next.js special files: `loading.js`, `error.js` and `not-found.js`
+- Dynamic routing and reading URL search params in the App Router
+- Controlled forms in React
+- Responsive layouts and a mobile menu with Tailwind CSS
 - Deploying with Vercel and continuous deployment from GitHub
 
-## Planned improvements
+## Ideas for later
 
-- Shopping cart shared across pages
-- Navigation bar and homepage banner
-- Loading states and a "no products found" message
-- Accessibility improvements
+- Use Next.js `<Image>` for automatic image optimisation
+- A light theme (the design currently assumes a dark background)
+- Wishlist / favourites
 
 ---
 

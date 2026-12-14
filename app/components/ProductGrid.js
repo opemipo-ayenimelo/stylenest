@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import ProductCard from "./ProductCard";
 
 export default function ProductGrid({ products }) {
     const [search, setSearch] = useState("");
@@ -88,17 +88,7 @@ export default function ProductGrid({ products }) {
             ) : (
                 <div className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
                     {sortedProducts.map((product) => (
-                        <Link href={`/products/${product.id}`} key={product.id}>
-                            <div className="rounded-lg border border-gray-700 p-4 transition hover:scale-105 hover:border-white">
-                                <img
-                                    src={product.thumbnail}
-                                    alt={product.title}
-                                    className="aspect-square w-full rounded object-cover"
-                                />
-                                <h2 className="mt-3 font-semibold">{product.title}</h2>
-                                <p className="text-gray-400">${product.price}</p>
-                            </div>
-                        </Link>
+                        <ProductCard key={product.id} product={product} />
                     ))}
                 </div>
             )}

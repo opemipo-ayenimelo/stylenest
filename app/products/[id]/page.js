@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isOnSale, getOriginalPrice, formatPrice } from "../../lib/price";
 
 async function getProduct(id) {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
@@ -36,7 +37,20 @@ export default async function ProductPage({ params }) {
         <div>
           <p className="text-sm uppercase text-gray-400">{product.category}</p>
           <h1 className="mt-1 text-3xl font-bold">{product.title}</h1>
-          <p className="mt-2 text-2xl">${product.price}</p>
+          {/* Price, plus the old price and discount if it's on sale */}
+          <div className="mt-2 flex items-center gap-3">
+            <p className="text-2xl">{formatPrice(product.price)}</p>
+            {isOnSale(product) && (
+              <>
+                <p className="text-lg text-gray-500 line-through">
+                  {formatPrice(getOriginalPrice(product))}
+                </p>
+                <span className="rounded-full bg-pink-600 px-2 py-0.5 text-xs font-bold text-white">
+                  -{Math.round(product.discountPercentage)}%
+                </span>
+              </>
+            )}
+          </div>
           <p className="mt-4 text-gray-300">{product.description}</p>
           <p className="mt-4 text-sm text-gray-400">Rating: {product.rating} / 5</p>
         </div>

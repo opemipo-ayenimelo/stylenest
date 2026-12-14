@@ -3,25 +3,23 @@
 import Link from "next/link";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../lib/price";
+import OrderSummary from "../components/OrderSummary";
 
 export default function CartPage() {
-  const { items, loaded, updateQuantity, removeFromCart, cartTotal } = useCart();
+  const { items, loaded, updateQuantity, removeFromCart, cartTotal, cartCount } = useCart();
 
-  // Wait until the saved cart is read from localStorage (avoids a flash of "empty cart")
+  // Wait until the saved cart is read from localStorage (avoids a flash of "empty bag")
   if (!loaded) {
-    return <main className="mx-auto max-w-4xl p-4 md:p-8 text-gray-400">Loading your cart...</main>;
+    return <main className="mx-auto max-w-7xl px-4 py-16 text-muted md:px-8">Loading your bag...</main>;
   }
 
-  // Empty cart: show a friendly message instead of an empty table
+  // Empty bag: show a friendly message instead of an empty list
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-4xl p-4 md:p-8 text-center">
-        <h1 className="mt-12 text-3xl font-bold">Your cart is empty</h1>
-        <p className="mt-2 text-gray-400">Find something you love in the shop.</p>
-        <Link
-          href="/"
-          className="mt-6 inline-block rounded-full bg-white px-6 py-2 text-black"
-        >
+      <main className="mx-auto max-w-7xl px-4 py-24 text-center md:px-8">
+        <h1 className="font-serif text-5xl">Your bag is empty</h1>
+        <p className="mt-3 text-muted">Find something you love in the collection.</p>
+        <Link href="/#shop" className="mt-8 inline-block bg-ink px-8 py-4 text-sm text-paper hover:bg-ink/80">
           Start shopping
         </Link>
       </main>
@@ -29,78 +27,78 @@ export default function CartPage() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-4 md:p-8">
-      <h1 className="text-3xl font-bold">Your cart</h1>
+    <main className="mx-auto max-w-7xl px-4 pt-10 md:px-8">
+      <h1 className="font-serif text-5xl">
+        Your bag <span className="text-muted">({cartCount})</span>
+      </h1>
 
-      <ul className="mt-6 divide-y divide-gray-800 border-y border-gray-800">
-        {items.map((item) => (
-          // On phones the row stacks (flex-col); from "sm" (640px) up it's one line (sm:flex-row)
-          <li key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
-            <div className="flex flex-1 items-center gap-4">
-              <img
-                src={item.thumbnail}
-                alt={item.title}
-                className="h-20 w-20 rounded object-cover"
-              />
-              <div>
-                <Link href={`/products/${item.id}`} className="font-semibold hover:underline">
-                  {item.title}
-                </Link>
-                <p className="text-sm text-gray-400">{formatPrice(item.price)} each</p>
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="mt-1 text-sm text-red-400 hover:underline"
-                >
-                  Remove
-                </button>
+      <div className="mt-10 grid gap-10 md:grid-cols-12">
+        {/* Left: the items */}
+        <ul className="divide-y divide-line border-y border-line md:col-span-8">
+          {items.map((item) => (
+            <li key={item.id} className="flex gap-4 py-6 sm:gap-6">
+              <Link href={`/products/${item.id}`} className="h-32 w-24 shrink-0 bg-stone sm:h-40 sm:w-32">
+                <img src={item.thumbnail} alt={item.title} className="h-full w-full object-contain p-3" />
+              </Link>
+
+              <div className="flex flex-1 flex-col justify-between">
+                <div className="flex justify-between gap-4">
+                  <div>
+                    <Link href={`/products/${item.id}`} className="hover:underline hover:underline-offset-4">
+                      {item.title}
+                    </Link>
+                    <p className="mt-1 text-sm text-muted">{formatPrice(item.price)} each</p>
+                  </div>
+                  {/* Line total = price × quantity */}
+                  <p>{formatPrice(item.price * item.quantity)}</p>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  {/* Quantity: − number + */}
+                  <div className="flex items-center border border-line">
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                      disabled={item.quantity <= 1}
+                      aria-label={`Decrease quantity of ${item.title}`}
+                      className="h-9 w-9 disabled:opacity-30"
+                    >
+                      −
+                    </button>
+                    <span className="w-8 text-center text-sm">{item.quantity}</span>
+                    <button
+                      onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                      disabled={item.quantity >= item.stock}
+                      aria-label={`Increase quantity of ${item.title}`}
+                      className="h-9 w-9 disabled:opacity-30"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button
+                    onClick={() => removeFromCart(item.id)}
+                    className="text-sm text-muted underline underline-offset-4 hover:text-ink"
+                  >
+                    Remove
+                  </button>
+                </div>
               </div>
-            </div>
+            </li>
+          ))}
+        </ul>
 
-            <div className="flex items-center justify-between sm:gap-4">
-              {/* Quantity: - number + */}
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                  disabled={item.quantity <= 1}
-                  aria-label={`Decrease quantity of ${item.title}`}
-                  className="h-8 w-8 rounded-full border border-gray-700 disabled:opacity-30"
-                >
-                  −
-                </button>
-                <span className="w-6 text-center">{item.quantity}</span>
-                <button
-                  onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                  disabled={item.quantity >= item.stock}
-                  aria-label={`Increase quantity of ${item.title}`}
-                  className="h-8 w-8 rounded-full border border-gray-700 disabled:opacity-30"
-                >
-                  +
-                </button>
-              </div>
-
-              {/* Line total = price × quantity */}
-              <p className="w-24 text-right font-semibold">
-                {formatPrice(item.price * item.quantity)}
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-
-      <div className="mt-6 flex flex-col items-end gap-4">
-        <p className="text-xl">
-          Total: <span className="font-bold">{formatPrice(cartTotal)}</span>
-        </p>
-        <div className="flex flex-wrap justify-end gap-3">
-          <Link href="/" className="rounded-full border border-gray-700 px-6 py-2">
-            Keep shopping
-          </Link>
-          <Link
-            href="/checkout"
-            className="rounded-full bg-white px-6 py-2 font-semibold text-black"
-          >
-            Go to checkout
-          </Link>
+        {/* Right: summary + checkout button (sticky on desktop) */}
+        <div className="md:sticky md:top-32 md:col-span-4 md:self-start">
+          <OrderSummary subtotal={cartTotal}>
+            <Link
+              href="/checkout"
+              className="mt-6 block bg-ink py-4 text-center text-sm text-paper hover:bg-ink/80"
+            >
+              Checkout
+            </Link>
+            <Link href="/#shop" className="mt-4 block text-center text-sm underline underline-offset-4 hover:text-muted">
+              Continue shopping
+            </Link>
+          </OrderSummary>
         </div>
       </div>
     </main>

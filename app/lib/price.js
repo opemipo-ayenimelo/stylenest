@@ -19,3 +19,11 @@ export function getOriginalPrice(product) {
 export function formatPrice(amount) {
   return `$${amount.toFixed(2)}`;
 }
+
+// Shipping: free over $100, otherwise a flat fee
+export const FREE_SHIPPING_MIN = 100;
+export const SHIPPING_COST = 9.99;
+
+export function getShipping(subtotal) {
+  return subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING_COST;
+}

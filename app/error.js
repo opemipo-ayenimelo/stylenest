@@ -5,14 +5,13 @@
 // `retry` is a function from Next.js that tries to load the page again.
 export default function Error({ retry }) {
   return (
-    <main className="mx-auto max-w-6xl p-4 md:p-8 text-center">
-      <h1 className="mt-12 text-3xl font-bold">Oops! Something went wrong.</h1>
-      <p className="mt-2 text-gray-400">
-        We couldn&apos;t load the products. Please check your connection and try again.
-      </p>
+    <main className="mx-auto max-w-2xl px-4 py-24 text-center md:px-8">
+      <p className="eyebrow text-muted">Something went wrong</p>
+      <h1 className="mt-4 font-serif text-5xl">We couldn&apos;t load the collection.</h1>
+      <p className="mt-4 text-muted">Please check your connection and try again.</p>
       <button
         onClick={() => retry()}
-        className="mt-6 rounded-full bg-white px-6 py-2 text-black"
+        className="mt-10 bg-ink px-8 py-4 text-sm text-paper hover:bg-ink/80"
       >
         Try again
       </button>

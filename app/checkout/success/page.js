@@ -6,21 +6,20 @@ export default async function OrderSuccessPage({ searchParams }) {
   const { order } = await searchParams;
 
   return (
-    <main className="mx-auto max-w-2xl p-4 md:p-8 text-center">
-      <p className="mt-12 text-6xl">🎉</p>
-      <h1 className="mt-4 text-3xl font-bold">Thank you, your order is placed!</h1>
+    <main className="mx-auto max-w-2xl px-4 py-24 text-center md:px-8">
+      <p className="eyebrow text-muted">Order confirmed</p>
+      <h1 className="mt-4 font-serif text-5xl leading-tight md:text-6xl">
+        Thank you, your order is <span className="italic">placed!</span>
+      </h1>
       {order && (
-        <p className="mt-2 text-gray-400">
-          Your order number is <span className="font-semibold text-white">{order}</span>
+        <p className="mt-6">
+          Order number <span className="border-b border-ink">{order}</span>
         </p>
       )}
-      <p className="mt-2 text-gray-400">
-        (This is a demo store, so nothing will actually be shipped.)
+      <p className="mt-2 text-sm text-muted">
+        This is a demo store, so nothing will actually be shipped.
       </p>
-      <Link
-        href="/"
-        className="mt-8 inline-block rounded-full bg-white px-6 py-2 text-black"
-      >
+      <Link href="/#shop" className="mt-10 inline-block bg-ink px-8 py-4 text-sm text-paper hover:bg-ink/80">
         Continue shopping
       </Link>
     </main>

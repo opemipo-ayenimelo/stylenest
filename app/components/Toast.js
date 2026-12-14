@@ -7,7 +7,7 @@ export default function Toast({ message }) {
     // role="status" makes screen readers read the message out loud
     <div
       role="status"
-      className="fixed bottom-6 right-6 z-50 rounded-lg bg-green-600 px-5 py-3 font-semibold text-white shadow-lg"
+      className="fixed bottom-6 right-6 z-50 bg-ink px-6 py-4 text-sm text-paper shadow-xl"
     >
       {message}
     </div>

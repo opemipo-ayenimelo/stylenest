@@ -63,7 +63,7 @@ export function CartProvider({ children }) {
       showToast(`Sorry, only ${product.stock} in stock`);
       return;
     }
-    showToast("Added to cart ✓");
+    showToast("Added to bag ✓");
 
     setItems((currentItems) => {
       const existing = currentItems.find((item) => item.id === product.id);

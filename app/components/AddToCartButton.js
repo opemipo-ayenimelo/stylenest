@@ -11,9 +11,9 @@ export default function AddToCartButton({ product }) {
     <button
       onClick={() => addToCart(product)}
       disabled={outOfStock}
-      className="mt-6 w-full rounded-full bg-white px-6 py-3 font-semibold text-black transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-40"
+      className="mt-6 w-full bg-ink py-4 text-sm tracking-wide text-paper transition hover:bg-ink/80 disabled:cursor-not-allowed disabled:opacity-40"
     >
-      {outOfStock ? "Out of stock" : "Add to cart"}
+      {outOfStock ? "Out of stock" : "Add to bag"}
     </button>
   );
 }

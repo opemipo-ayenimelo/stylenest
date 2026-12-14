@@ -222,3 +222,58 @@ The README lists the new features, shows screenshots from `docs/screenshots/`, a
 3. **Medium:** add an "Add to cart" button directly on each `ProductCard` (hint: it must be a client component, and clicking it shouldn't follow the link: look up `e.preventDefault()`).
 4. **Medium:** add a quantity picker on the product page before "Add to cart".
 5. **Harder:** a wishlist ❤️, built exactly like the cart: a `WishlistContext` + localStorage.
+
+---
+
+## Part 6: The redesign (from "basic" to a minimalist fashion store)
+
+The goal: look like a real fashion brand, not a default template. Run `git log --oneline` to see the redesign commits (they start with "Redesign").
+
+### What makes a site look "basic" (and what we changed)
+
+| Basic | Now |
+|---|---|
+| Default system font everywhere | Two chosen fonts: a **serif** for headlines (Instrument Serif), a clean **sans** for text (Hanken Grotesk) |
+| Random grey/white/pink colours | A small **palette**: paper, ink, stone, line, muted, plus one **accent** used only for sale prices |
+| Rounded pills, boxes, borders on everything | Sharp corners, thin lines, lots of space |
+| Gradient banner | An **editorial hero**: big serif headline + photo collage |
+| Products dropped on a black background | Product photos on soft **stone tiles**, with a second photo on hover |
+
+The rule designers use: **fewer choices, used consistently**. Two fonts, five colours, one button style.
+
+### Design tokens (`app/globals.css`)
+In Tailwind v4 you add your own colours inside `@theme`:
+
+```css
+@theme {
+  --color-paper: #f7f5f1;
+  --color-ink: #161513;
+}
+```
+
+Tailwind then makes classes for them automatically: `bg-paper`, `text-ink`, `border-ink`, and even `bg-ink/80` (80% opacity). Change the colour in **one place** and the whole site updates. These named values are called **design tokens**.
+
+`@utility eyebrow { ... }` makes our own class, `eyebrow`, for the small uppercase labels ("THE NEW SEASON EDIT"), so we don't repeat the same 3 classes everywhere.
+
+### Fonts with `next/font` (`app/layout.js`)
+`Instrument_Serif(...)` and `Hanken_Grotesk(...)` download the fonts **when the site is built**, and Next.js serves them from your own site (fast, no flash of the wrong font). Each font is put in a CSS variable (`--font-instrument`), and `globals.css` connects it to Tailwind's `font-serif`.
+
+Bug we hit: at first the fonts didn't show up! `next/font` puts its variables on `<body>`, but `@theme` puts Tailwind's variables on the page root, where `--font-instrument` doesn't exist yet. The fix is `@theme inline`, which makes Tailwind use the variable directly. (That's why the original template had `inline` too.)
+
+### New layout tricks
+- **CSS grid with 12 columns** (`md:grid-cols-12`, `md:col-span-7`): the classic way to lay out a page. The hero, product page and bag all use it.
+- **`sticky`**: the header (`sticky top-0`) and the product info / order summary (`md:sticky md:top-32`) stay on screen while you scroll.
+- **`group` and `group-hover:`**: hovering a product card (the "group") changes things inside it, like fading in the second photo.
+- **`<details>` / `<summary>`**: plain HTML fold-out sections, used for Details / Shipping / Returns. The browser handles opening and closing, so no `useState` needed. `group-open:` styles things when it's open.
+- **Responsive stacking**: `flex-col sm:flex-row` means "stacked on phones, side by side from 640px".
+
+### New small features that came with the redesign
+- **`app/lib/categories.js`**: friendly names ("Dresses" instead of `womens-dresses`) and cover images, kept in **one list** that the home page, filters and product page all use.
+- **Category tiles** filter the grid and smoothly scroll to it with `scrollIntoView({ behavior: "smooth" })`.
+- **Shipping** (`getShipping` in `price.js`): free over $100, otherwise $9.99. The new **`OrderSummary`** component shows it on both the bag and checkout pages, with a progress bar (an inner `div` whose `width` is a percentage).
+- **`children` prop**: `OrderSummary` shows whatever you put between its tags. The bag page puts a Checkout button there; the checkout page puts nothing.
+
+### Try it
+1. Change `--color-accent` in `globals.css` to another colour (e.g. `#1f4d3a`, a deep green) and watch every sale price change.
+2. Change the hero headline in `app/components/Hero.js`, or pick different products by changing `HERO_IDS`.
+3. Change `FREE_SHIPPING_MIN` in `app/lib/price.js` to `50` and watch the progress bar in your bag.

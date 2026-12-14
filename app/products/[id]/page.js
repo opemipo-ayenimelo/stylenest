@@ -5,6 +5,7 @@ import ImageGallery from "../../components/ImageGallery";
 import Stars from "../../components/Stars";
 import Reviews from "../../components/Reviews";
 import ProductCard from "../../components/ProductCard";
+import AddToCartButton from "../../components/AddToCartButton";
 
 async function getProduct(id) {
   const res = await fetch(`https://dummyjson.com/products/${id}`);
@@ -81,7 +82,8 @@ export default async function ProductPage({ params }) {
             )}
           </div>
           <StockMessage stock={product.stock} />
-          <p className="mt-4 text-gray-300">{product.description}</p>
+          <AddToCartButton product={product} />
+          <p className="mt-6 text-gray-300">{product.description}</p>
           <p className="mt-4 text-sm text-gray-400">
             <Stars rating={product.rating} /> {product.rating} / 5
           </p>

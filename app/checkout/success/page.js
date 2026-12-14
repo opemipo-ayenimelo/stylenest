@@ -6,7 +6,7 @@ export default async function OrderSuccessPage({ searchParams }) {
   const { order } = await searchParams;
 
   return (
-    <main className="mx-auto max-w-2xl p-8 text-center">
+    <main className="mx-auto max-w-2xl p-4 md:p-8 text-center">
       <p className="mt-12 text-6xl">🎉</p>
       <h1 className="mt-4 text-3xl font-bold">Thank you, your order is placed!</h1>
       {order && (

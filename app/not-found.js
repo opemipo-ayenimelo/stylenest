@@ -4,7 +4,7 @@ import Link from "next/link";
 // or when our code calls notFound().
 export default function NotFound() {
   return (
-    <main className="mx-auto max-w-6xl p-8 text-center">
+    <main className="mx-auto max-w-6xl p-4 md:p-8 text-center">
       <h1 className="mt-12 text-3xl font-bold">Page not found</h1>
       <p className="mt-2 text-gray-400">
         We couldn&apos;t find what you were looking for.

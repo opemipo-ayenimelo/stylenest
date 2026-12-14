@@ -52,7 +52,7 @@ export default async function ProductPage({ params }) {
   const related = await getRelatedProducts(product.category, product.id);
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
+    <main className="mx-auto max-w-4xl p-4 md:p-8">
       <Link href="/" className="text-sm text-gray-400 hover:text-white">
         ← Back to store
       </Link>

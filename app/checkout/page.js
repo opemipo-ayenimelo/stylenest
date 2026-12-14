@@ -32,13 +32,13 @@ export default function CheckoutPage() {
 
   // While the saved cart loads, or while we move to the thank-you page
   if (!loaded || placed) {
-    return <main className="mx-auto max-w-4xl p-8 text-gray-400">Loading...</main>;
+    return <main className="mx-auto max-w-4xl p-4 md:p-8 text-gray-400">Loading...</main>;
   }
 
   // Nothing to check out
   if (items.length === 0) {
     return (
-      <main className="mx-auto max-w-4xl p-8 text-center">
+      <main className="mx-auto max-w-4xl p-4 md:p-8 text-center">
         <h1 className="mt-12 text-3xl font-bold">Your cart is empty</h1>
         <Link href="/" className="mt-6 inline-block rounded-full bg-white px-6 py-2 text-black">
           Start shopping
@@ -50,7 +50,7 @@ export default function CheckoutPage() {
   const inputClass = "mt-1 w-full rounded-lg border border-gray-700 bg-transparent p-3";
 
   return (
-    <main className="mx-auto max-w-5xl p-8">
+    <main className="mx-auto max-w-5xl p-4 md:p-8">
       <h1 className="text-3xl font-bold">Checkout</h1>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">

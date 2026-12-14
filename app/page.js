@@ -28,7 +28,7 @@ export default async function Home() {
   const products = await getProducts();
 
   return (
-    <main className="mx-auto max-w-6xl p-8">
+    <main className="mx-auto max-w-6xl p-4 md:p-8">
       <section className="rounded-2xl bg-linear-to-r from-pink-500 to-purple-600 p-10">
         <h1 className="text-4xl font-bold">New Season Styles</h1>
         <p className="mt-2 text-lg">

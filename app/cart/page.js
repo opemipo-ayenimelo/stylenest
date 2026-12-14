@@ -5,7 +5,12 @@ import { useCart } from "../context/CartContext";
 import { formatPrice } from "../lib/price";
 
 export default function CartPage() {
-  const { items, updateQuantity, removeFromCart, cartTotal } = useCart();
+  const { items, loaded, updateQuantity, removeFromCart, cartTotal } = useCart();
+
+  // Wait until the saved cart is read from localStorage (avoids a flash of "empty cart")
+  if (!loaded) {
+    return <main className="mx-auto max-w-4xl p-8 text-gray-400">Loading your cart...</main>;
+  }
 
   // Empty cart: show a friendly message instead of an empty table
   if (items.length === 0) {

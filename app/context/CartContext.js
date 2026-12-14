@@ -1,6 +1,9 @@
 "use client"; // Context uses state, so it runs in the browser
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+
+// The name our cart is saved under in localStorage
+const STORAGE_KEY = "stylenest-cart";
 
 // 1. Create the context: an empty "box" that any component can read from
 const CartContext = createContext(null);
@@ -10,6 +13,34 @@ const CartContext = createContext(null);
 export function CartProvider({ children }) {
   // Each item looks like: { id, title, price, thumbnail, stock, quantity }
   const [items, setItems] = useState([]);
+  // Becomes true once we've read the saved cart (so we don't overwrite it with [])
+  const [loaded, setLoaded] = useState(false);
+
+  // When the app first opens in the browser: load the saved cart from localStorage.
+  // This must happen in useEffect, because localStorage only exists in the browser,
+  // not on the server where Next.js first renders the page.
+  // (React's linter warns about setting state in an effect. Here it's on purpose:
+  // reading localStorage during the first render would make the server and browser
+  // show different HTML, which React calls a "hydration error".)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setItems(JSON.parse(saved)); // text → array
+      }
+    } catch {
+      // Saved data was broken: just start with an empty cart
+    }
+    setLoaded(true);
+  }, []); // [] = run only once
+
+  // Every time the items change: save them. localStorage can only store text, so we use JSON.stringify.
+  useEffect(() => {
+    if (loaded) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+  }, [items, loaded]);
 
   // Add a product. If it's already in the cart, increase the quantity instead.
   function addToCart(product) {
@@ -66,7 +97,7 @@ export function CartProvider({ children }) {
   //    (In React 19 you can write <CartContext value={...}>. Older code uses <CartContext.Provider>.)
   return (
     <CartContext
-      value={{ items, addToCart, updateQuantity, removeFromCart, clearCart, cartCount, cartTotal }}
+      value={{ items, loaded, addToCart, updateQuantity, removeFromCart, clearCart, cartCount, cartTotal }}
     >
       {children}
     </CartContext>
